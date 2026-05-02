@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prajapati Elevator Services</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --steel: #1c1f26;
+      --iron: #2a2e38;
+      --gold: #c9a84c;
+      --gold-light: #e8c96d;
+      --cream: #f5f0e8;
+      --muted: #8a8fa0;
+      --white: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 4rem;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+    .nav-logo span { color: var(--cream); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    nav ul a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+    }
+    nav ul a:hover { color: var(--gold); }
+
+    .nav-cta {
+      background: var(--gold);
+      color: var(--black) !important;
+      padding: 0.55rem 1.4rem;
+      border-radius: 2px;
+      font-weight: 700 !important;
+      transition: background 0.25s !important;
+    }
+    .nav-cta:hover { background: var(--gold-light) !important; color: var(--black) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 0 4rem;
+      padding-top: 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: -8%;
+      top: 0; bottom: 0;
+      width: 52%;
+      background: var(--steel);
+      clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
+      z-index: 0;
+    }
+
+    .hero-text { position: relative; z-index: 2; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.4rem 1rem;
+      border-radius: 2px;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 7vw, 7.5rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--gold);
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 1.8rem;
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 400px;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .hero-actions {
+      margin-top: 2.8rem;
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.9rem 2.2rem;
+      border-radius: 2px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.25s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--black);
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid rgba(245,240,232,0.25);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    /* Hero graphic */
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .elevator-graphic {
+      width: 240px;
+      height: 340px;
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .shaft {
+      width: 100%;
+      height: 100%;
+      border: 3px solid var(--gold);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(201,168,76,0.04);
+    }
+
+    .shaft::before, .shaft::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      width: 1px;
+      background: rgba(201,168,76,0.2);
+      transform: translateX(-50%);
+    }
+
+    .cabin {
+      position: absolute;
+      left: 10%;
+      width: 80%;
+      height: 45%;
+      background: var(--iron);
+      border: 2px solid var(--gold);
+      border-radius: 2px;
+      animation: cabinMove 4s ease-in-out infinite alternate;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes cabinMove {
+      from { top: 8%; }
+      to   { top: 46%; }
+    }
+
+    .cabin-doors {
+      width: 75%;
+      height: 78%;
+      display: flex;
+      gap: 2px;
+    }
+    .door {
+      flex: 1;
+      background: var(--steel);
+      border: 1px solid rgba(201,168,76,0.4);
+    }
+
+    .cable {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--gold) 0%, transparent 100%);
+      transform: translateX(-50%);
+      animation: cableMove 4s ease-in-out infinite alternate;
+    }
+    @keyframes cableMove {
+      from { height: 10%; }
+      to   { height: 48%; }
+    }
+
+    .floor-indicator {
+      position: absolute;
+      right: -60px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .floor-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.2);
+      border: 1px solid rgba(201,168,76,0.4);
+      transition: background 0.3s;
+    }
+    .floor-dot.active { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      margin-top: 3.5rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid rgba(201,168,76,0.15);
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 0.2rem;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── TICKER ── */
+    .ticker-wrap {
+      background: var(--gold);
+      overflow: hidden;
+      padding: 0.75rem 0;
+    }
+    .ticker {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker 20s linear infinite;
+    }
+    .ticker span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      color: var(--black);
+      padding: 0 2rem;
+    }
+    .ticker-dot { color: rgba(0,0,0,0.3) !important; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 4rem; }
+
+    .section-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 4.5vw, 4rem);
+      letter-spacing: 0.04em;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    /* ── SERVICES ── */
+    #services { background: var(--steel); }
+
+    .services-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 4rem;
+    }
+    .services-desc {
+      max-width: 360px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.8;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      background: rgba(201,168,76,0.15);
+    }
+
+    .service-card {
+      background: var(--steel);
+      padding: 2.5rem;
+      transition: background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s ease;
+    }
+    .service-card:hover { background: var(--iron); }
+    .service-card:hover::before { transform: scaleX(1); }
+
+    .service-icon {
+      font-size: 2rem;
+      margin-bottom: 1.4rem;
+      display: block;
+    }
+
+    .service-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+    }
+
+    .service-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* ── WHY US ── */
+    #why { background: var(--black); }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+
+    .why-list { display: flex; flex-direction: column; gap: 2rem; }
+
+    .why-item {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .why-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: rgba(201,168,76,0.2);
+      line-height: 1;
+      min-width: 50px;
+    }
+    .why-content h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+    }
+    .why-content p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+
+    .why-visual {
+      background: var(--steel);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 4px;
+      padding: 3rem;
+      text-align: center;
+    }
+    .emergency-badge {
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 4px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .emergency-badge .big-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 5rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .emergency-badge p {
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+    .why-visual .phone-link {
+      display: block;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      margin-top: 1rem;
+    }
+    .why-visual .phone-link:hover { color: var(--gold-light); }
+    .why-visual > p { color: var(--muted); font-size: 0.82rem; margin-top: 0.4rem; }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--steel); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-top: 4rem;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 2rem; }
+
+    .contact-card {
+      background: var(--iron);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 4px;
+      padding: 2rem;
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      transition: border-color 0.3s;
+    }
+    .contact-card:hover { border-color: rgba(201,168,76,0.4); }
+
+    .contact-card-icon {
+      width: 44px; height: 44px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .contact-card-label {
+      font-size: 0.7rem;
+      color: var(--gold);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .contact-card-value {
+      font-size: 1.05rem;
+      color: var(--white);
+      font-weight: 500;
+    }
+    .contact-card-value a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .contact-card-value a:hover { color: var(--gold); }
+    .contact-card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Form */
+    .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .form-group label {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--iron);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 2px;
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      padding: 0.85rem 1.1rem;
+      outline: none;
+      transition: border-color 0.25s;
+      width: 100%;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+    }
+    .form-group select option { background: var(--iron); }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+
+    .form-submit { margin-top: 0.5rem; }
+    .form-submit .btn-primary { width: 100%; text-align: center; font-size: 0.9rem; padding: 1.1rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black);
+      padding: 3rem 4rem;
+      border-top: 1px solid rgba(201,168,76,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+    .footer-logo span { color: var(--muted); }
+
+    footer p { color: var(--muted); font-size: 0.8rem; }
+
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a {
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* Floating call button */
+    .float-call {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: var(--gold);
+      color: var(--black);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      padding: 0.85rem 1.5rem;
+      border-radius: 100px;
+      box-shadow: 0 8px 32px rgba(201,168,76,0.4);
+      animation: floatPulse 3s ease-in-out infinite;
+    }
+    .float-call:hover { background: var(--gold-light); transform: scale(1.04); }
+    @keyframes floatPulse {
+      0%, 100% { box-shadow: 0 8px 32px rgba(201,168,76,0.4); }
+      50% { box-shadow: 0 8px 48px rgba(201,168,76,0.65); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      nav ul { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 1.5rem; padding-top: 6rem; }
+      .hero::after { display: none; }
+      .hero-visual { display: none; }
+      section { padding: 4rem 1.5rem; }
+      .services-grid { grid-template-columns: 1fr; }
+      .services-header { flex-direction: column; gap: 1rem; }
+      .why-grid, .contact-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      footer { flex-direction: column; text-align: center; padding: 2rem 1.5rem; }
+      .hero-stats { gap: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Prajapati <span>Elevators</span></div>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="tel:9428843837" class="nav-cta">Call Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-text">
+    <div class="hero-tag">Certified Elevator Specialists</div>
+    <h1>Lift <em>Experts</em> You Can Trust</h1>
+    <p class="hero-sub">Professional elevator installation, maintenance, and emergency repair services. Serving residential and commercial clients across the region.</p>
+    <div class="hero-actions">
+      <a href="tel:9428843837" class="btn btn-primary">📞 Call: 94288 43837</a>
+      <a href="#contact" class="btn btn-outline">Get a Free Quote</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">15+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div>
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Lifts Serviced</div>
+      </div>
+      <div>
+        <div class="stat-num">24/7</div>
+        <div class="stat-label">Emergency Support</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="elevator-graphic">
+      <div class="shaft">
+        <div class="cabin">
+          <div class="cabin-doors">
+            <div class="door"></div>
+            <div class="door"></div>
+          </div>
+        </div>
+        <div class="cable"></div>
+      </div>
+      <div class="floor-indicator">
+        <div class="floor-dot active"></div>
+        <div class="floor-dot"></div>
+        <div class="floor-dot"></div>
+        <div class="floor-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>Installation</span><span class="ticker-dot">✦</span>
+    <span>Maintenance</span><span class="ticker-dot">✦</span>
+    <span>Emergency Repair</span><span class="ticker-dot">✦</span>
+    <span>AMC Contracts</span><span class="ticker-dot">✦</span>
+    <span>Modernisation</span><span class="ticker-dot">✦</span>
+    <span>Safety Inspection</span><span class="ticker-dot">✦</span>
+    <span>Installation</span><span class="ticker-dot">✦</span>
+    <span>Maintenance</span><span class="ticker-dot">✦</span>
+    <span>Emergency Repair</span><span class="ticker-dot">✦</span>
+    <span>AMC Contracts</span><span class="ticker-dot">✦</span>
+    <span>Modernisation</span><span class="ticker-dot">✦</span>
+    <span>Safety Inspection</span><span class="ticker-dot">✦</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-header">
+    <div>
+      <div class="section-tag">What We Do</div>
+      <h2>Our Services</h2>
+    </div>
+    <p class="services-desc">From new installations to urgent breakdowns, we handle every aspect of your vertical transportation needs.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <span class="service-icon">🔧</span>
+      <div class="service-title">Repair & Troubleshooting</div>
+      <p class="service-desc">Fast diagnosis and repair of all elevator makes and models. We fix electrical faults, mechanical issues, door malfunctions, and control panel failures.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🏗️</span>
+      <div class="service-title">New Installation</div>
+      <p class="service-desc">End-to-end installation of passenger lifts, goods lifts, home elevators, and hydraulic lifts for residential and commercial buildings.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">📋</span>
+      <div class="service-title">Annual Maintenance Contract</div>
+      <p class="service-desc">Comprehensive AMC plans that include scheduled inspections, preventive maintenance, and priority breakdown response at discounted rates.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">⚡</span>
+      <div class="service-title">Emergency Rescue</div>
+      <p class="service-desc">24/7 emergency call-out for passenger entrapment, sudden stoppages, and critical safety faults. Rapid response guaranteed.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">🔄</span>
+      <div class="service-title">Modernisation</div>
+      <p class="service-desc">Upgrade older lifts with modern control systems, energy-efficient motors, variable frequency drives, and contemporary cabin finishes.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-icon">✅</span>
+      <div class="service-title">Safety Inspection & Certification</div>
+      <p class="service-desc">Statutory inspections, load testing, and certification assistance to ensure full compliance with local lift regulations and safety standards.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-tag">Why Choose Us</div>
+  <h2>The Prajapati Difference</h2>
+  <div class="why-grid">
+    <div class="why-list">
+      <div class="why-item">
+        <div class="why-num">01</div>
+        <div class="why-content">
+          <h3>Certified Technicians</h3>
+          <p>All our engineers are factory-trained and hold valid certifications for elevator repair, installation, and safety inspection.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">02</div>
+        <div class="why-content">
+          <h3>All Brands, All Types</h3>
+          <p>We service traction, hydraulic, MRL, and home lifts from all major manufacturers including Otis, Kone, Schindler, Johnson, and more.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">03</div>
+        <div class="why-content">
+          <h3>Transparent Pricing</h3>
+          <p>No hidden charges. We provide detailed written estimates before any work begins, so you always know what you're paying for.</p>
+        </div>
+      </div>
+      <div class="why-item">
+        <div class="why-num">04</div>
+        <div class="why-content">
+          <h3>Quality Spare Parts</h3>
+          <p>We use only genuine or OEM-equivalent spare parts with warranty, ensuring lasting repairs and minimal downtime.</p>
+        </div>
+      </div>
+    </div>
+    <div class="why-visual">
+      <div class="emergency-badge">
+        <div class="big-num">24/7</div>
+        <p>Emergency Helpline</p>
+      </div>
+      <p style="color:var(--muted);font-size:0.82rem;margin-bottom:0.6rem;">Call Mr. Haresh Prajapati directly</p>
+      <a href="tel:9428843837" class="phone-link">94288 43837</a>
+      <p>Available round the clock for emergencies</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-tag">Get In Touch</div>
+  <h2>Contact Us</h2>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <div class="contact-card">
+        <div class="contact-card-icon">👤</div>
+        <div>
+          <div class="contact-card-label">Contact Person</div>
+          <div class="contact-card-value">Mr. Haresh Prajapati</div>
+          <div class="contact-card-sub">Proprietor & Lead Technician</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-icon">📞</div>
+        <div>
+          <div class="contact-card-label">Phone / WhatsApp</div>
+          <div class="contact-card-value"><a href="tel:9428843837">+91 94288 43837</a></div>
+          <div class="contact-card-sub">Available 24/7 for emergencies</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-icon">⏰</div>
+        <div>
+          <div class="contact-card-label">Working Hours</div>
+          <div class="contact-card-value">Mon – Sat: 8 AM – 8 PM</div>
+          <div class="contact-card-sub">Emergency calls accepted 24/7</div>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-icon">📍</div>
+        <div>
+          <div class="contact-card-label">Service Area</div>
+          <div class="contact-card-value">Gujarat & Surrounding Regions</div>
+          <div class="contact-card-sub">Residential & Commercial buildings</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="Full Name"/>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="+91 XXXXX XXXXX"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Service Required</label>
+          <select>
+            <option value="">Select a service…</option>
+            <option>Emergency Repair</option>
+            <option>Routine Maintenance</option>
+            <option>Annual Maintenance Contract</option>
+            <option>New Installation</option>
+            <option>Modernisation / Upgrade</option>
+            <option>Safety Inspection</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Building / Lift Details</label>
+          <input type="text" placeholder="e.g. 6-floor residential, Otis brand…"/>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea placeholder="Describe the issue or enquiry…"></textarea>
+        </div>
+        <div class="form-submit">
+          <a href="tel:9428843837" class="btn btn-primary">📞 Call Now: 94288 43837</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Prajapati <span>Elevator Services</span></div>
+    <p style="margin-top:0.5rem;">Trusted elevator specialists since 2009</p>
+  </div>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#why">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <p>© 2026 Prajapati Elevator Services. All rights reserved.</p>
+</footer>
+
+<!-- Floating Call Button -->
+<a href="tel:9428843837" class="float-call">📞 Emergency Call</a>
+
+<script>
+  // Animate floor dots with cabin
+  const dots = document.querySelectorAll('.floor-dot');
+  let idx = 0;
+  setInterval(() => {
+    dots.forEach(d => d.classList.remove('active'));
+    idx = (idx + 1) % dots.length;
+    dots[idx].classList.add('active');
+  }, 1000);
+
+  // Intersection observer for fade-up on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = 1;
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.service-card, .why-item, .contact-card').forEach(el => {
+    el.style.opacity = 0;
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
